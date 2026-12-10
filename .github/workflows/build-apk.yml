@@ -22,10 +22,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Accept Android SDK Licenses
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-
       - name: Generate Android project
         run: |
           rm -rf apk-build
@@ -33,16 +29,25 @@ jobs:
           mkdir -p apk-build/app/src/main/res/values
           mkdir -p apk-build/gradle/wrapper
 
+          cat << 'EOF' > apk-build/local.properties
+          sdk.dir=/usr/local/lib/android/sdk
+          EOF
+
+          cat << 'EOF' > apk-build/gradle.properties
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
           cat << 'EOF' > apk-build/gradle/wrapper/gradle-wrapper.properties
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
           zipStoreBase=GRADLE_USER_HOME
           zipStorePath=wrapper/dists
           EOF
 
-          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar" -o apk-build/gradle/wrapper/gradle-wrapper.jar
-          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradlew" -o apk-build/gradlew
+          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.4.0/gradle/wrapper/gradle-wrapper.jar" -o apk-build/gradle/wrapper/gradle-wrapper.jar
+          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.4.0/gradlew" -o apk-build/gradlew
           chmod +x apk-build/gradlew
 
           cat << 'EOF' > apk-build/settings.gradle
@@ -57,7 +62,7 @@ jobs:
               mavenCentral()
             }
             dependencies {
-              classpath 'com.android.tools.build:gradle:8.5.2'
+              classpath 'com.android.tools.build:gradle:8.2.2'
             }
           }
           allprojects {
@@ -74,11 +79,11 @@ jobs:
           }
           android {
             namespace 'com.hawar.onvoerp'
-            compileSdk 35
+            compileSdk 34
             defaultConfig {
               applicationId "com.hawar.onvoerp"
               minSdk 23
-              targetSdk 35
+              targetSdk 34
               versionCode 1
               versionName "1.0"
             }
@@ -89,8 +94,8 @@ jobs:
             }
           }
           dependencies {
-            implementation 'androidx.appcompat:appcompat:1.7.0'
-            implementation 'androidx.webkit:webkit:1.12.1'
+            implementation 'androidx.appcompat:appcompat:1.6.1'
+            implementation 'androidx.webkit:webkit:1.9.0'
           }
           EOF
 
@@ -165,7 +170,7 @@ jobs:
       - name: Build APK with Gradle Wrapper
         run: |
           cd apk-build
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
