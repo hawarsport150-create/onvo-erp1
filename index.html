@@ -79,6 +79,8 @@
             }
         }
     </style>
+    <!-- استدعاء مكتبة html2pdf لتصدير المعاينات مباشرة بصيغة PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body class="antialiased selection:bg-sky-500 selection:text-white touch-manipulation">
 
@@ -94,7 +96,7 @@
                         O
                     </div>
                     <div>
-                        <div class="flex items-center gap-1.5"><h1 class="font-bold text-white text-base tracking-wide leading-tight">وكالة ONVO</h1><span class="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/40 px-1.5 py-0.5 rounded font-bold">v1.3</span></div>
+                        <div class="flex items-center gap-1.5"><h1 class="font-bold text-white text-base tracking-wide leading-tight">وكالة ONVO</h1><span class="text-[10px] bg-sky-500/20 text-sky-300 border border-sky-500/40 px-1.5 py-0.5 rounded font-bold">v1.4</span></div>
                         <p class="text-[11px] text-sky-400">نظام المحاسبة والمخزون</p>
                     </div>
                 </div>
@@ -151,9 +153,27 @@
                 </button>
             </nav>
 
+            <!-- بطاقة المستخدم الحالي والتبديل السريع -->
+            <div class="p-3 mx-3 mb-2 rounded-xl bg-slate-800/90 border border-slate-700/80">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-sky-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                            م
+                        </div>
+                        <div class="min-w-0">
+                            <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">المدير العام</p>
+                            <p id="sidebar-user-role" class="text-[10px] text-sky-400 truncate">صلاحية كاملة</p>
+                        </div>
+                    </div>
+                    <button onclick="openUserModal()" title="تبديل أو إدارة المستخدمين" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0 transition">
+                        تغيير
+                    </button>
+                </div>
+            </div>
+
             <!-- تذييل القائمة -->
-            <div class="p-4 border-t border-slate-800 text-xs text-slate-400 text-center">
-                <p>مزامنة سحابية Supabase • v1.3</p>
+            <div class="p-3 border-t border-slate-800 text-xs text-slate-400 text-center">
+                <p>مزامنة سحابية Supabase • v1.4</p>
                 <p class="mt-1 text-slate-500">عملة النظام: الدولار الأمريكي ($)</p>
             </div>
         </aside>
@@ -170,9 +190,14 @@
                         </button>
                         <div>
                             <h2 id="header-company-name" class="font-bold text-slate-800 text-base sm:text-lg">وكالة ONVO - دهوك / الموصل</h2>
-                            <div class="flex items-center gap-2 mt-0.5">
+                            <div class="flex flex-wrap items-center gap-2 mt-0.5">
                                 <p id="header-date" class="text-xs text-slate-500"></p>
                                 <span id="sync-status-badge" class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">جاري الاتصال بالسحابة...</span>
+                                <button onclick="openUserModal()" class="text-[11px] bg-slate-100 hover:bg-sky-100 text-slate-800 hover:text-sky-800 border border-slate-300 px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 transition">
+                                    <span>👤 المستخدم:</span>
+                                    <span id="header-active-user" class="text-sky-700">المدير العام</span>
+                                    <span class="text-[10px] text-slate-400">▼</span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -729,9 +754,14 @@
                                     <h3 id="statement-party-name" class="text-lg font-bold text-slate-800">كشف حساب تفصيلي</h3>
                                     <p id="statement-party-info" class="text-xs text-slate-500">اختر زبوناً أو مورداً من القائمة لعرض كشف حسابه</p>
                                 </div>
-                                <button onclick="printSection('statement-print-box')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1">
-                                    <span>طباعة الكشف</span>
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="saveStatementAsPDF()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 shadow-xs transition">
+                                        <span>📄 حفظ PDF</span>
+                                    </button>
+                                    <button onclick="printSection('statement-print-box')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center gap-1 transition">
+                                        <span>طباعة الكشف</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div id="statement-print-box">
@@ -908,9 +938,14 @@
                                 </div>
                                 <button onclick="resetReportDates()" class="mt-5 px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700">كل الأوقات</button>
                             </div>
-                            <button onclick="printSection('reports-print-area')" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2">
-                                <span>طباعة التقرير المالي</span>
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <button onclick="saveReportAsPDF()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5 shadow-xs transition">
+                                    <span>📄 حفظ التقرير PDF</span>
+                                </button>
+                                <button onclick="printSection('reports-print-area')" class="bg-navy-900 hover:bg-navy-800 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-2 transition">
+                                    <span>طباعة التقرير المالي</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -1141,10 +1176,15 @@
                         <p id="lb-cost" class="text-xs text-amber-700 font-bold mt-0.5 hidden"></p>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <button onclick="editItemFromLightbox()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-                        تعديل الصورة أو السعر
-                    </button>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <button onclick="editItemFromLightbox()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                            تعديل
+                        </button>
+                        <button onclick="saveProductCardAsPDF()" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-1">
+                            <span>📄 حفظ بطاقة المنتج PDF</span>
+                        </button>
+                    </div>
                     <button id="lb-add-to-sale-btn" onclick="addItemToSaleFromLightbox()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md transition flex items-center gap-2">
                         <span>+ إضافة إلى فاتورة بيع</span>
                     </button>
@@ -1192,9 +1232,12 @@
             <div id="invoice-printable-content" class="space-y-4 text-slate-900">
                 <!-- يُملأ برمجياً عند عرض أي فاتورة -->
             </div>
-            <div class="flex justify-end gap-3 pt-4 mt-4 border-t no-print">
-                <button onclick="closeModal('invoice-preview-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">إغلاق</button>
-                <button onclick="printSection('invoice-printable-content')" class="px-5 py-2 rounded-xl bg-navy-900 text-white text-sm font-bold flex items-center gap-2">
+            <div class="flex flex-wrap justify-end gap-2.5 pt-4 mt-4 border-t no-print">
+                <button onclick="closeModal('invoice-preview-modal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">إغلاق</button>
+                <button onclick="saveCurrentInvoiceAsPDF()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <span>📄 حفظ كملف PDF</span>
+                </button>
+                <button onclick="printSection('invoice-printable-content')" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold flex items-center gap-2 transition">
                     <span>طباعة الفاتورة</span>
                 </button>
             </div>
@@ -1212,6 +1255,68 @@
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="closeModal('reset-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">إلغاء</button>
                 <button onclick="executeSystemReset()" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">تأكيد التصفير الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: إدارة وتبديل المستخدمين -->
+    <div id="user-modal" class="fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('user-modal')">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-800">إدارة وتبديل حساب المستخدم</h3>
+                    <p class="text-xs text-slate-500">اختر المستخدم النشط لتسجيل الفواتير والحركات باسمه</p>
+                </div>
+                <button onclick="closeModal('user-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <!-- قائمة المستخدمين المسجلين -->
+            <div class="space-y-2.5">
+                <label class="block text-xs font-bold text-slate-700">المستخدمون المتاحون (اضغط للتبديل الفوري):</label>
+                <div id="users-list-container" class="space-y-2 max-h-56 overflow-y-auto"></div>
+            </div>
+
+            <!-- نموذج إضافة مستخدم جديد -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <h4 class="text-xs font-extrabold text-slate-800">+ إضافة مستخدم / موظف جديد</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم المستخدم</label>
+                        <input type="text" id="new-user-name" placeholder="مثلاً: هوار علي / كاشير الموصل" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">الدور / الصلاحية</label>
+                        <select id="new-user-role" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold">
+                            <option value="مدير النظام">مدير النظام (صلاحية كاملة)</option>
+                            <option value="محاسب">محاسب</option>
+                            <option value="مندوب مبيعات">مندوب مبيعات</option>
+                            <option value="أمين مخزن">أمين مخزن</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">رمز PIN للدخول (اختياري - 4 أرقام)</label>
+                        <input type="password" id="new-user-pin" maxlength="6" placeholder="اتركه فارغاً للدخول المباشر" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                    </div>
+                    <button onclick="addNewUser()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition shadow-xs">
+                        إضافة وتفعيل المستخدم
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التحقق من رمز PIN عند التبديل -->
+    <div id="user-pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4 text-center">
+            <h3 class="text-base font-extrabold text-slate-800">أدخل رمز PIN للتبديل</h3>
+            <p id="pin-target-user-name" class="text-xs text-sky-700 font-bold"></p>
+            <input type="hidden" id="pin-target-user-id">
+            <input type="password" id="pin-verify-input" maxlength="6" placeholder="****" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-center text-lg font-extrabold tracking-widest">
+            <div class="flex gap-2">
+                <button onclick="closeModal('user-pin-modal')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+                <button onclick="confirmPinSwitch()" class="flex-1 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">تأكيد الدخول</button>
             </div>
         </div>
     </div>
@@ -1285,9 +1390,15 @@
             purchases: [],
             vouchers: [], // receipt, payment
             expenses: [],
+            users: [
+                { id: 'usr_admin', name: 'المدير العام', role: 'مدير النظام', pin: '', color: 'bg-sky-600' },
+                { id: 'usr_mosul', name: 'فرع الموصل', role: 'مندوب مبيعات', pin: '', color: 'bg-emerald-600' }
+            ],
+            activeUserId: 'usr_admin',
             nextSaleNo: 1001,
             nextPurchNo: 2001
         };
+        let currentPreviewPdfFilename = 'ONVO_Preview.pdf';
 
         // متغيرات الفواتير المؤقتة
         let currentSaleLines = [];
@@ -1383,6 +1494,16 @@
                 seedDefaultData();
             }
 
+            if (!Array.isArray(db.users) || db.users.length === 0) {
+                db.users = [
+                    { id: 'usr_admin', name: 'المدير العام', role: 'مدير النظام', pin: '', color: 'bg-sky-600' },
+                    { id: 'usr_mosul', name: 'فرع الموصل', role: 'مندوب مبيعات', pin: '', color: 'bg-emerald-600' }
+                ];
+            }
+            if (!db.activeUserId || !db.users.some(u => u.id === db.activeUserId)) {
+                db.activeUserId = db.users[0].id;
+            }
+            updateActiveUserUI();
             loadSettingsToUI();
             refreshAllViews();
         }
@@ -1397,6 +1518,13 @@
             db.purchases = [];
             db.vouchers = [];
             db.expenses = [];
+            if (!db.users || db.users.length === 0) {
+                db.users = [
+                    { id: 'usr_admin', name: 'المدير العام', role: 'مدير النظام', pin: '', color: 'bg-sky-600' },
+                    { id: 'usr_mosul', name: 'فرع الموصل', role: 'مندوب مبيعات', pin: '', color: 'bg-emerald-600' }
+                ];
+                db.activeUserId = 'usr_admin';
+            }
             db.nextSaleNo = 1001;
             db.nextPurchNo = 2001;
             saveDB();
@@ -2165,7 +2293,8 @@
                 netTotal,
                 totalCost,
                 paidAmount,
-                profit: netTotal - totalCost
+                profit: netTotal - totalCost,
+                createdBy: getActiveUser().name
             };
 
             db.sales.unshift(invoice);
@@ -2338,7 +2467,8 @@
                 notes,
                 lines: JSON.parse(JSON.stringify(currentPurchLines)),
                 itemsTotal,
-                paidAmount
+                paidAmount,
+                createdBy: getActiveUser().name
             };
 
             db.purchases.unshift(purch);
@@ -2591,7 +2721,7 @@
                 return;
             }
 
-            db.vouchers.unshift({ id: 'voc_' + Date.now(), type: 'receipt', partyId, amount, date, note });
+            db.vouchers.unshift({ id: 'voc_' + Date.now(), type: 'receipt', partyId, amount, date, note, createdBy: getActiveUser().name });
             saveDB();
             document.getElementById('rec-amount').value = '';
             document.getElementById('rec-note').value = '';
@@ -2610,7 +2740,7 @@
                 return;
             }
 
-            db.vouchers.unshift({ id: 'voc_' + Date.now(), type: 'payment', partyId, amount, date, note });
+            db.vouchers.unshift({ id: 'voc_' + Date.now(), type: 'payment', partyId, amount, date, note, createdBy: getActiveUser().name });
             saveDB();
             document.getElementById('pay-amount').value = '';
             document.getElementById('pay-note').value = '';
@@ -2629,7 +2759,7 @@
                 return;
             }
 
-            db.expenses.unshift({ id: 'exp_' + Date.now(), category, amount, date, note });
+            db.expenses.unshift({ id: 'exp_' + Date.now(), category, amount, date, note, createdBy: getActiveUser().name });
             saveDB();
             document.getElementById('exp-amount').value = '';
             document.getElementById('exp-note').value = '';
@@ -2881,7 +3011,12 @@
                 </div>
             `;
 
-            document.getElementById('invoice-printable-content').innerHTML = html;
+            currentPreviewPdfFilename = `${isSale ? 'ONVO_Sale' : 'ONVO_Purchase'}_${inv.invNo}_${inv.date}.pdf`;
+            const footerWithUser = html.replace(
+                '<p>${db.settings.footerNote}</p>',
+                `<p>${db.settings.footerNote}</p>${inv.createdBy ? `<p class="mt-2 text-[11px] font-bold text-slate-500">نُظمت بواسطة: ${inv.createdBy}</p>` : ''}`
+            );
+            document.getElementById('invoice-printable-content').innerHTML = footerWithUser;
             document.getElementById('invoice-preview-modal').classList.remove('hidden');
         }
 
@@ -3133,6 +3268,280 @@
             refreshAllViews();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showToast('تم تحميل البيانات في النموذج للتعديل — عدّل ثم اضغط حفظ');
+        }
+
+
+        // ==========================================
+        // 15. إدارة المستخدمين وتبديل اليوزر (v1.4)
+        // ==========================================
+        function getActiveUser() {
+            if (!Array.isArray(db.users) || db.users.length === 0) {
+                return { id: 'usr_admin', name: 'المدير العام', role: 'مدير النظام', pin: '', color: 'bg-sky-600' };
+            }
+            return db.users.find(u => u.id === db.activeUserId) || db.users[0];
+        }
+
+        function updateActiveUserUI() {
+            const user = getActiveUser();
+            const initials = (user.name || 'م').trim().charAt(0);
+            const avatarEl = document.getElementById('sidebar-user-avatar');
+            const nameEl = document.getElementById('sidebar-user-name');
+            const roleEl = document.getElementById('sidebar-user-role');
+            const headerUserEl = document.getElementById('header-active-user');
+
+            if (avatarEl) {
+                avatarEl.textContent = initials;
+                avatarEl.className = `w-9 h-9 rounded-full ${user.color || 'bg-sky-600'} text-white font-extrabold text-sm flex items-center justify-center shrink-0`;
+            }
+            if (nameEl) nameEl.textContent = user.name;
+            if (roleEl) roleEl.textContent = user.role;
+            if (headerUserEl) headerUserEl.textContent = `${user.name} (${user.role})`;
+        }
+
+        function openUserModal() {
+            renderUsersList();
+            document.getElementById('new-user-name').value = '';
+            document.getElementById('new-user-pin').value = '';
+            document.getElementById('user-modal').classList.remove('hidden');
+        }
+
+        function renderUsersList() {
+            const container = document.getElementById('users-list-container');
+            if (!container) return;
+            const activeId = getActiveUser().id;
+
+            container.innerHTML = db.users.map(u => {
+                const isActive = u.id === activeId;
+                const initial = (u.name || 'م').trim().charAt(0);
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl border ${isActive ? 'border-sky-500 bg-sky-50/70' : 'border-slate-200 hover:bg-slate-50'} transition">
+                        <div onclick="requestSwitchUser('${u.id}')" class="flex items-center gap-3 flex-1 cursor-pointer">
+                            <div class="w-10 h-10 rounded-full ${u.color || 'bg-sky-600'} text-white font-extrabold flex items-center justify-center shrink-0">
+                                ${initial}
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-slate-800 text-sm">${u.name}</span>
+                                    ${isActive ? '<span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">نشط حالياً</span>' : ''}
+                                    ${u.pin ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">🔒 محمي بـ PIN</span>' : ''}
+                                </div>
+                                <p class="text-xs text-slate-500">${u.role}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${!isActive ? `<button onclick="requestSwitchUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">دخول</button>` : ''}
+                            ${db.users.length > 1 ? `<button onclick="deleteUserAccount('${u.id}')" title="حذف المستخدم" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">حذف</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function requestSwitchUser(userId) {
+            const target = db.users.find(u => u.id === userId);
+            if (!target) return;
+            if (target.id === db.activeUserId) {
+                closeModal('user-modal');
+                return;
+            }
+            if (target.pin && target.pin.trim() !== '') {
+                document.getElementById('pin-target-user-id').value = target.id;
+                document.getElementById('pin-target-user-name').textContent = `المستخدم: ${target.name} (${target.role})`;
+                document.getElementById('pin-verify-input').value = '';
+                document.getElementById('user-pin-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pin-verify-input').focus(), 100);
+            } else {
+                completeUserSwitch(target.id);
+            }
+        }
+
+        function confirmPinSwitch() {
+            const targetId = document.getElementById('pin-target-user-id').value;
+            const enteredPin = document.getElementById('pin-verify-input').value.trim();
+            const target = db.users.find(u => u.id === targetId);
+            if (!target) return;
+            if (enteredPin !== target.pin) {
+                showToast('رمز PIN غير صحيح!', 'error');
+                return;
+            }
+            closeModal('user-pin-modal');
+            completeUserSwitch(targetId);
+        }
+
+        function completeUserSwitch(userId) {
+            db.activeUserId = userId;
+            saveDB();
+            updateActiveUserUI();
+            renderUsersList();
+            closeModal('user-modal');
+            const u = getActiveUser();
+            showToast(`تم التبديل إلى حساب: ${u.name} (${u.role})`);
+        }
+
+        function addNewUser() {
+            const name = document.getElementById('new-user-name').value.trim();
+            const role = document.getElementById('new-user-role').value;
+            const pin = document.getElementById('new-user-pin').value.trim();
+            if (!name) {
+                showToast('يرجى إدخال اسم المستخدم الجديد', 'error');
+                return;
+            }
+            const colors = ['bg-sky-600', 'bg-emerald-600', 'bg-indigo-600', 'bg-amber-600', 'bg-purple-600', 'bg-teal-600'];
+            const color = colors[db.users.length % colors.length];
+            const newUser = {
+                id: 'usr_' + Date.now(),
+                name,
+                role,
+                pin,
+                color
+            };
+            db.users.push(newUser);
+            db.activeUserId = newUser.id;
+            saveDB();
+            updateActiveUserUI();
+            renderUsersList();
+            closeModal('user-modal');
+            showToast(`تم إضافة وتفعيل المستخدم: ${name}`);
+        }
+
+        function deleteUserAccount(userId) {
+            if (db.users.length <= 1) {
+                showToast('يجب الإبقاء على مستخدم واحد على الأقل', 'error');
+                return;
+            }
+            const u = db.users.find(x => x.id === userId);
+            if (!u || !confirm(`هل أنت متأكد من حذف حساب المستخدم (${u.name})؟`)) return;
+            db.users = db.users.filter(x => x.id !== userId);
+            if (db.activeUserId === userId) {
+                db.activeUserId = db.users[0].id;
+            }
+            saveDB();
+            updateActiveUserUI();
+            renderUsersList();
+            showToast('تم حذف حساب المستخدم');
+        }
+
+        // ==========================================
+        // 16. تصدير وحفظ جميع المعاينات بصيغة PDF (v1.4)
+        // ==========================================
+        function exportHtmlElementToPdf(element, filename) {
+            if (!element) return;
+            if (typeof html2pdf === 'undefined') {
+                showToast('مكتبة PDF قيد التحميل، جاري فتح نافذة الطباعة كبديل...', 'warning');
+                window.print();
+                return;
+            }
+
+            showToast('جاري تجهيز وحفظ ملف PDF...', 'info');
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast(`تم حفظ الملف: ${filename}`);
+            }).catch(err => {
+                console.error('PDF export error:', err);
+                showToast('حدث خطأ أثناء إنشاء PDF، يرجى استخدام زر الطباعة وحفظ كـ PDF', 'error');
+            });
+        }
+
+        function saveCurrentInvoiceAsPDF() {
+            const el = document.getElementById('invoice-printable-content');
+            exportHtmlElementToPdf(el, currentPreviewPdfFilename);
+        }
+
+        function saveStatementAsPDF() {
+            if (!selectedStatementPartyId) {
+                showToast('يرجى اختيار زبون أو مورد أولاً لعرض كشف حسابه', 'warning');
+                return;
+            }
+            const party = db.parties.find(p => p.id === selectedStatementPartyId);
+            const partyName = party ? party.name : 'Account';
+            const today = new Date().toISOString().split('T')[0];
+
+            const wrapper = document.createElement('div');
+            wrapper.dir = 'rtl';
+            wrapper.style.fontFamily = "'Cairo', sans-serif";
+            wrapper.style.padding = '16px';
+            wrapper.style.background = '#ffffff';
+            wrapper.innerHTML = `
+                <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">${db.settings.companyName}</h2>
+                        <p style="font-size: 11px; color: #475569; margin: 2px 0 0;">${db.settings.address} | ${db.settings.phone}</p>
+                    </div>
+                    <div style="text-align: left;">
+                        <span style="background: #0f172a; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;">كشف حساب تفصيلي</span>
+                        <p style="font-size: 11px; color: #475569; margin: 4px 0 0;">تاريخ الطباعة: ${today}</p>
+                    </div>
+                </div>
+                <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-bottom: 12px;">
+                    <p style="font-size: 14px; font-weight: 800; color: #0f172a; margin: 0;">الحساب: ${partyName}</p>
+                    <p style="font-size: 11px; color: #64748b; margin: 2px 0 0;">${document.getElementById('statement-party-info').textContent}</p>
+                </div>
+                ${document.getElementById('statement-print-box').innerHTML}
+                <p style="font-size: 10px; color: #64748b; margin-top: 14px; text-align: left;">صادر بواسطة: ${getActiveUser().name}</p>
+            `;
+            exportHtmlElementToPdf(wrapper, `كشف_حساب_${partyName.replace(/\s+/g, '_')}_${today}.pdf`);
+        }
+
+        function saveReportAsPDF() {
+            const today = new Date().toISOString().split('T')[0];
+            const wrapper = document.createElement('div');
+            wrapper.dir = 'rtl';
+            wrapper.style.fontFamily = "'Cairo', sans-serif";
+            wrapper.style.padding = '16px';
+            wrapper.style.background = '#ffffff';
+            wrapper.innerHTML = `
+                <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">${db.settings.companyName}</h2>
+                        <p style="font-size: 11px; color: #475569; margin: 2px 0 0;">التقرير المالي والأرباح والخسائر وحركة الصندوق</p>
+                    </div>
+                    <div style="text-align: left;">
+                        <p style="font-size: 11px; color: #475569; margin: 0;">تاريخ التقرير: ${today}</p>
+                        <p style="font-size: 10px; color: #64748b; margin: 2px 0 0;">المستخدم: ${getActiveUser().name}</p>
+                    </div>
+                </div>
+                ${document.getElementById('reports-print-area').innerHTML}
+            `;
+            exportHtmlElementToPdf(wrapper, `التقرير_المالي_ONVO_${today}.pdf`);
+        }
+
+        function saveProductCardAsPDF() {
+            if (!activeLightboxItemId) return;
+            const item = db.items.find(i => i.id === activeLightboxItemId);
+            if (!item) return;
+
+            const wrapper = document.createElement('div');
+            wrapper.dir = 'rtl';
+            wrapper.style.fontFamily = "'Cairo', sans-serif";
+            wrapper.style.padding = '20px';
+            wrapper.style.background = '#ffffff';
+            wrapper.innerHTML = `
+                <div style="border: 2px solid #0f172a; border-radius: 14px; padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+                        <div>
+                            <h2 style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 0;">${db.settings.companyName}</h2>
+                            <p style="font-size: 11px; color: #64748b; margin: 2px 0 0;">${db.settings.address} | ${db.settings.phone}</p>
+                        </div>
+                        <span style="background: #0284c7; color: #fff; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;">بطاقة مواصفات وسعر</span>
+                    </div>
+                    ${item.image ? `<div style="text-align: center; margin-bottom: 16px;"><img src="${item.image}" style="max-height: 240px; max-width: 100%; border-radius: 10px; margin: 0 auto;" /></div>` : ''}
+                    <div style="background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid #cbd5e1;">
+                        <p style="font-size: 12px; color: #0284c7; font-weight: 800; margin: 0;">موديل: ${item.code} | القسم: ${item.category}</p>
+                        <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 6px 0;">${item.name}</h3>
+                        <p style="font-size: 22px; font-weight: 800; color: #059669; margin: 10px 0 0;">السعر الرسمي: ${formatMoney(item.price)}</p>
+                    </div>
+                    <p style="font-size: 11px; color: #475569; margin-top: 14px;">${db.settings.footerNote}</p>
+                </div>
+            `;
+            exportHtmlElementToPdf(wrapper, `ONVO_${item.code}.pdf`);
         }
 
         // تشغيل التطبيق عند التحميل
