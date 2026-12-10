@@ -36,13 +36,13 @@ jobs:
           cat << 'EOF' > apk-build/gradle/wrapper/gradle-wrapper.properties
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
-          distributionUrl=https\://services.gradle.org/distributions/gradle-8.4-bin.zip
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
           zipStoreBase=GRADLE_USER_HOME
           zipStorePath=wrapper/dists
           EOF
 
-          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.4.0/gradle/wrapper/gradle-wrapper.jar" -o apk-build/gradle/wrapper/gradle-wrapper.jar
-          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.4.0/gradlew" -o apk-build/gradlew
+          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar" -o apk-build/gradle/wrapper/gradle-wrapper.jar
+          curl -sL "https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradlew" -o apk-build/gradlew
           chmod +x apk-build/gradlew
 
           cat << 'EOF' > apk-build/settings.gradle
@@ -57,7 +57,7 @@ jobs:
               mavenCentral()
             }
             dependencies {
-              classpath 'com.android.tools.build:gradle:8.2.2'
+              classpath 'com.android.tools.build:gradle:8.5.2'
             }
           }
           allprojects {
@@ -74,11 +74,11 @@ jobs:
           }
           android {
             namespace 'com.hawar.onvoerp'
-            compileSdk 34
+            compileSdk 35
             defaultConfig {
               applicationId "com.hawar.onvoerp"
               minSdk 23
-              targetSdk 34
+              targetSdk 35
               versionCode 1
               versionName "1.0"
             }
@@ -89,8 +89,8 @@ jobs:
             }
           }
           dependencies {
-            implementation 'androidx.appcompat:appcompat:1.6.1'
-            implementation 'androidx.webkit:webkit:1.9.0'
+            implementation 'androidx.appcompat:appcompat:1.7.0'
+            implementation 'androidx.webkit:webkit:1.12.1'
           }
           EOF
 
@@ -165,7 +165,7 @@ jobs:
       - name: Build APK with Gradle Wrapper
         run: |
           cd apk-build
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
